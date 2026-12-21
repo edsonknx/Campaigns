@@ -11,7 +11,8 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options => options.AddPolicy("frontend",
-    policy => policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
+    policy => policy.WithOrigins("http://localhost:4200",
+                "http://localhost:4201").AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddDbContext<CampaignsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Campaigns")
         ?? "Data Source=campaigns.db"));

@@ -10,7 +10,8 @@ public sealed record CreateCampaignRequest(
     DateTimeOffset EndDate);
 
 public sealed record ChangeStatusRequest(CampaignStatus Status);
-public sealed record ConsumeBudgetRequest([property: Range(typeof(decimal), "0.01", "999999999")] decimal Amount);
+
+public sealed record ConsumeBudgetRequest(decimal Amount);
 
 public sealed record CampaignResponse(
     Guid Id, string Name, decimal TotalBudget, decimal ConsumedBudget,

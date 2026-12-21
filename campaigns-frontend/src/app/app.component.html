@@ -1,0 +1,121 @@
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">C</span><span>Campaign<span class="brand-light">Manager</span></span></div>
+    <span class="top-note">MARKETING WORKSPACE</span>
+  </header>
+
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">PANEL DE CONTROL</p>
+      <h1>Campañas</h1>
+      <p class="subtitle">Gestiona tus campañas, presupuestos y rendimiento desde un único lugar.</p>
+    </div>
+    <button class="primary-btn" (click)="showForm = !showForm">
+      <span class="plus">＋</span> Nueva campaña
+    </button>
+  </section>
+
+  <section class="stats">
+    <article class="stat-card">
+      <div class="stat-label">Campañas totales</div>
+      <div class="stat-value">{{ campaigns.length }}</div>
+      <div class="stat-foot">En tu espacio de trabajo</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-label">Campañas activas</div>
+      <div class="stat-value">{{ activeCount }}</div>
+      <div class="stat-foot"><span class="green-dot"></span> En ejecución</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-label">Presupuesto total</div>
+      <div class="stat-value">{{ totalBudget | currency:'EUR':'symbol':'1.0-2':'es-ES' }}</div>
+      <div class="stat-foot">Presupuesto asignado</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-label">Presupuesto consumido</div>
+      <div class="stat-value">{{ consumedBudget | currency:'EUR':'symbol':'1.0-2':'es-ES' }}</div>
+      <div class="stat-foot">Gasto acumulado</div>
+    </article>
+  </section>
+
+  <div class="alert error" *ngIf="error">{{ error }}</div>
+  <div class="alert success" *ngIf="success">{{ success }}</div>
+
+  <section class="form-panel" *ngIf="showForm">
+    <div class="panel-heading">
+      <div><p class="eyebrow">NUEVA CAMPAÑA</p><h2>Crear campaña</h2></div>
+      <button class="icon-btn" (click)="showForm = false" aria-label="Cerrar">×</button>
+    </div>
+    <form (ngSubmit)="createCampaign()" #campaignForm="ngForm">
+      <div class="form-grid">
+        <label class="field field-wide">Nombre de la campaña
+          <input name="nom" [(ngModel)]="form.nom" required minlength="3" placeholder="Ej. Campaña de verano">
+        </label>
+        <label class="field">Presupuesto total (€)
+          <input name="budget" type="number" min="0.01" step="0.01" [(ngModel)]="form.pressupostTotal" required>
+        </label>
+        <label class="field">Fecha de inicio
+          <input name="start" type="date" [(ngModel)]="form.dataInici" required>
+        </label>
+        <label class="field">Fecha de fin
+          <input name="end" type="date" [(ngModel)]="form.dataFi" [min]="form.dataInici" required>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="secondary-btn" (click)="showForm = false">Cancelar</button>
+        <button type="submit" class="primary-btn" [disabled]="campaignForm.invalid">Crear campaña</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="campaign-panel">
+    <div class="panel-heading list-heading">
+      <div><p class="eyebrow">SEGUIMIENTO</p><h2>Todas las campañas</h2></div>
+      <select aria-label="Filtrar por estado" [(ngModel)]="filter" (ngModelChange)="loadCampaigns()">
+        <option value="TODAS">Todos los estados</option>
+        <option [value]="statuses.ESBORRANY">Borrador</option>
+        <option [value]="statuses.ACTIVA">Activa</option>
+        <option [value]="statuses.PAUSADA">Pausada</option>
+        <option [value]="statuses.FINALITZADA">Finalizada</option>
+      </select>
+    </div>
+
+    <div class="loading" *ngIf="loading">Cargando campañas…</div>
+    <div class="empty-state" *ngIf="!loading && filteredCampaigns.length === 0">
+      <div class="empty-icon">▤</div>
+      <h3>No hay campañas para mostrar</h3>
+      <p>Crea tu primera campaña para empezar a gestionar tu presupuesto.</p>
+      <button class="secondary-btn" (click)="showForm = true">Crear campaña</button>
+    </div>
+
+    <div class="table-wrap" *ngIf="!loading && filteredCampaigns.length > 0">
+      <table>
+        <thead><tr><th>CAMPAÑA</th><th>FECHAS</th><th>PRESUPUESTO</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let c of filteredCampaigns; trackBy: trackById">
+            <td><div class="campaign-name">{{ c.nom }}</div><div class="campaign-id">ID #{{ c.id }}</div></td>
+            <td><div>{{ c.dataInici | date:'dd/MM/yyyy' }}</div><div class="muted">hasta {{ c.dataFi | date:'dd/MM/yyyy' }}</div></td>
+            <td class="budget-cell">
+              <div class="budget-numbers">{{ c.pressupostConsumit | currency:'EUR':'symbol':'1.0-0':'es-ES' }} <span>/ {{ c.pressupostTotal | currency:'EUR':'symbol':'1.0-0':'es-ES' }}</span></div>
+              <div class="progress"><span [style.width.%]="c.pressupostTotal > 0 ? (c.pressupostConsumit / c.pressupostTotal * 100) : 0"></span></div>
+              <div class="muted">Disponible: {{ remaining(c) | currency:'EUR':'symbol':'1.0-2':'es-ES' }}</div>
+            </td>
+            <td><span class="status" [ngClass]="c.estat.toLowerCase()">{{ statusLabel(c.estat) }}</span></td>
+            <td>
+              <div class="actions">
+                <button *ngIf="c.estat === statuses.ESBORRANY || c.estat === statuses.PAUSADA" class="small-btn" (click)="setStatus(c, statuses.ACTIVA)">Activar</button>
+                <button *ngIf="c.estat === statuses.ACTIVA" class="small-btn" (click)="setStatus(c, statuses.PAUSADA)">Pausar</button>
+                <div class="consume" *ngIf="c.estat === statuses.ACTIVA">
+                  <input type="number" min="0.01" step="0.01" placeholder="€" [(ngModel)]="consumeAmounts[c.id]" [ngModelOptions]="{standalone:true}">
+                  <button class="small-btn dark" (click)="consume(c)">Consumir</button>
+                </div>
+                <span *ngIf="c.estat === statuses.FINALITZADA" class="muted">Sin acciones</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <footer>Campaign Manager <span>·</span> Gestión de campañas de marketing</footer>
+</main>
