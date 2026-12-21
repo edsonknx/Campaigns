@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../Campaigns.Application/Campaigns.Application.csproj" />
+  <Project Path="../Campaigns.Domain/Campaigns.Domain.csproj" />
+  <Project Path="../Campaigns.Infrastructure/Campaigns.Infrastructure.csproj" />
+  <Project Path="../Campaigns.Tests/Campaigns.Tests.csproj" />
+  <Project Path="Campaigns.Api.csproj" />
+</Solution>
