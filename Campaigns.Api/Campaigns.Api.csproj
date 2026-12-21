@@ -1,18 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Campaigns.Application\Campaigns.Application.csproj" />
-    <ProjectReference Include="..\Campaigns.Infrastructure\Campaigns.Infrastructure.csproj" />
-  </ItemGroup>
-
+<PropertyGroup><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+<ItemGroup>
+<ProjectReference Include="../Campaigns.Domain/Campaigns.Domain.csproj" />
+<ProjectReference Include="../Campaigns.Application/Campaigns.Application.csproj" />
+<ProjectReference Include="../Campaigns.Infrastructure/Campaigns.Infrastructure.csproj" />
+<PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+</ItemGroup>
 </Project>
